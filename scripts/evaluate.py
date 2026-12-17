@@ -1,7 +1,7 @@
 """Summarise the runs in --runs into the quantities of the paper.
 
     python scripts/evaluate.py --runs runs                       # rel and relMAE per head (mean over seeds)
-    python scripts/evaluate.py --runs runs --pair star one        # D(STAR, One-topic) with a sensor-block bootstrap
+    python scripts/evaluate.py --runs runs --pair stare one        # D(STARE, One-topic) with a sensor-block bootstrap
 
 rel(X) = 100 (MSE(X) / MSE(E) - 1) with the MSE computed per seed and then averaged over seeds; informed
 windows on XTraffic and on the semi-synthetic data, all windows on Time-MMD. D(X, Y) = 100 [MSE(X) - MSE(Y)] /

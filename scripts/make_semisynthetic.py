@@ -17,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from star.weekly import WeeklyData  # noqa: E402
+from stare.weekly import WeeklyData  # noqa: E402
 
 OUT = ROOT / "work" / "semisynthetic"
 WORK = ROOT / "work" / "timemmd"

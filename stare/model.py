@@ -1,4 +1,4 @@
-"""Models: the text-free stage 1 (E, E-nb) and the stage-2 text heads (STAR and its controls, Attention+features,
+"""Models: the text-free stage 1 (E, E-nb) and the stage-2 text heads (STARE and its controls, Attention+features,
 MM-TSFlib-style fusion).
 
 Every head maps the facts admissible at an origin to a correction p(o) in R^H that is added to the frozen stage-1
@@ -11,7 +11,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-# STAR defaults
+# STARE defaults
 K, D_Z, TAU = 32, 64, 0.1                      # topics, projection size, softmax temperature
 N_AUX, N_NEIGH, ENT_W, LAM_CL = 512, 5, 2.0, 0.1   # L_cl: facts per step, BERT neighbours, entropy weight, weight
 
@@ -74,9 +74,9 @@ class Stage1(nn.Module):
 
 # ---------------------------------------------------------------------------------------------- text heads
 class TopicHead(nn.Module):
-    """STAR and the topic controls (Sec. III-C/D and IV-B).
+    """STARE and the topic controls (Sec. III-C/D and IV-B).
 
-    learned memberships (STAR):  z_f = MLP(e_f)/||.||, q_fk = softmax_k(z_f . c_k / tau), shaped by L_cl (Eq. 4);
+    learned memberships (STARE):  z_f = MLP(e_f)/||.||, q_fk = softmax_k(z_f . c_k / tau), shaped by L_cl (Eq. 4);
     fixed memberships (controls): q given as a (n_texts, K) matrix (One-topic, Position-2, Identity topics,
                                   Event x position, Event-only);
     permuted (Permuted topics):   each text enters with the memberships of another text (fixed permutation),

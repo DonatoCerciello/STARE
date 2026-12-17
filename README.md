@@ -1,12 +1,12 @@
-# STAR: when does event text help sensor forecasting?
+# STARE: when does event text help sensor forecasting?
 
 ## 📝 Abstract
 
-Textual event reports are increasingly available alongside sensor streams in ambient intelligence IoT systems, yet it remains unclear when their content genuinely improves forecasting. This paper proposes a control protocol that separates the contributions of report timing, presence, identity and semantic content with preregistered decision rules. As its instrument, the STAR head has been introduced, which augments a fixed numerical forecaster with topic-wise corrections derived from text embeddings and LLM directions, falls back exactly to the text-free forecast, decomposes each correction by topic and adds only 1.6 $\mu s$ per forecasting window. Experiments on semi-synthetic news, energy and public-health reports and $200$ freeway sensors with incident reports show that the value of text depends on how directly it anticipates the target: the mean squared error falls by up to 32.7 $\%$ after news announcing an event, by 4.2 $\%$ overall with mostly retrospective energy reports, and by less than 0.5 $\%$, only on large errors, with incident reports issued after the slowdown begins. Text from the wrong period removes most or all of the gain, and wherever reports point in different directions the LLM direction is essential. Grouping reports into topics helps only when the representation separates informative from uninformative text: learned topics outperform an unclustered sum when the two differ in genre, whereas on templated traffic reports the identity of the template matters more than its meaning. These findings suggest validating the textual channel of an IoT deployment with such controls before trusting it.
+Textual event reports are increasingly available alongside sensor streams in ambient intelligence IoT systems, yet it remains unclear when their content genuinely improves forecasting. This paper proposes a control protocol that separates the contributions of report timing, presence, identity and semantic content with preregistered decision rules. As its instrument, the STARE head has been introduced, which augments a fixed numerical forecaster with topic-wise corrections derived from text embeddings and LLM directions, falls back exactly to the text-free forecast, decomposes each correction by topic and adds only 1.6 $\mu s$ per forecasting window. Experiments on semi-synthetic news, energy and public-health reports and $200$ freeway sensors with incident reports show that the value of text depends on how directly it anticipates the target: the mean squared error falls by up to 32.7 $\%$ after news announcing an event, by 4.2 $\%$ overall with mostly retrospective energy reports, and by less than 0.5 $\%$, only on large errors, with incident reports issued after the slowdown begins. Text from the wrong period removes most or all of the gain, and wherever reports point in different directions the LLM direction is essential. Grouping reports into topics helps only when the representation separates informative from uninformative text: learned topics outperform an unclustered sum when the two differ in genre, whereas on templated traffic reports the identity of the template matters more than its meaning. These findings suggest validating the textual channel of an IoT deployment with such controls before trusting it.
 
-![STAR architecture](figures/framework.png)
+![STARE architecture](figures/framework.png)
 
-**STAR** (Signed-Topic Additive Residual) adds a text correction p(o) to a fixed numerical forecaster b(o):
+**STARE** (Signed-Topic Additive Residual for Events) adds a text correction p(o) to a fixed numerical forecaster b(o):
 
 - **stage 1** trains the text-free forecaster E, b(o) = (1 − ω) DLinear(x_o) + ω π(o) (+ β on traffic), on the
   series alone;
@@ -25,9 +25,9 @@ reports, a neighbour-aware stage 1 (E-nb), and dropped, sign-flipped or delayed 
 ## Repository
 
 ```
-star/            the package
+stare/            the package
   text.py          BERT embeddings, LLM prompts and parsing
-  model.py         stage 1 (DLinear + prior, E-nb), STAR and the topic controls, Attention+features, MM-TSFlib fusion
+  model.py         stage 1 (DLinear + prior, E-nb), STARE and the topic controls, Attention+features, MM-TSFlib fusion
   weekly.py        Time-MMD Energy / Public Health: report parsing, admissible facts, causal prior, splits,
                    semi-synthetic overlays
   xtraffic.py      XTraffic District 4: incident-sensor facts, canonical sentences, splits, neighbours, paraphrases
@@ -74,28 +74,28 @@ The semi-synthetic variants are built on the fly from Time-MMD and `work/semisyn
 
 ```bash
 # XTraffic (selected configuration: w = 0.3, gamma = 0, persistence 15 min = 3 steps; seeds 2021-2023)
-python scripts/run.py --dataset xtraffic --year 2023 --head star --seed 2021
-python scripts/run.py --dataset xtraffic --year 2023 --head star --arm calendar --seed 2021   # calendar placebo
+python scripts/run.py --dataset xtraffic --year 2023 --head stare --seed 2021
+python scripts/run.py --dataset xtraffic --year 2023 --head stare --arm calendar --seed 2021   # calendar placebo
 python scripts/run.py --dataset xtraffic --year 2023 --head one --seed 2021                   # One-topic
 python scripts/run.py --dataset xtraffic --year 2023 --head position --seed 2021              # Position-2
 python scripts/run.py --dataset xtraffic --year 2023 --head permuted --seed 2021              # Permuted topics
 python scripts/run.py --dataset xtraffic --year 2023 --head identity --seed 2021              # Identity topics
 python scripts/run.py --dataset xtraffic --year 2023 --head event_position --seed 2021        # Event x position
 python scripts/run.py --dataset xtraffic --year 2023 --head event --seed 2021                 # Event-only
-python scripts/run.py --dataset xtraffic --year 2023 --head star --paraphrase --seed 2021     # paraphrased text
-python scripts/run.py --dataset xtraffic --year 2023 --head star --neighbours --seed 2021     # STAR on E-nb
+python scripts/run.py --dataset xtraffic --year 2023 --head stare --paraphrase --seed 2021     # paraphrased text
+python scripts/run.py --dataset xtraffic --year 2023 --head stare --neighbours --seed 2021     # STARE on E-nb
 python scripts/run.py --dataset xtraffic --year 2023 --head attention --persistence 12 --seed 2021
 python scripts/run.py --dataset xtraffic --year 2023 --head mmtsflib --persistence 12 --seed 2021
 
 # Time-MMD and semi-synthetic (H = 12)
-python scripts/run.py --dataset Energy --head star --gamma 0.001 --w 0.01 --seed 2021
-python scripts/run.py --dataset Public_Health --head star --gamma 0 --w 0.3 --seed 2021
-python scripts/run.py --dataset Energy@r26a10d3 --head star --gamma 0.003 --w 0.1 --seed 2024
+python scripts/run.py --dataset Energy --head stare --gamma 0.001 --w 0.01 --seed 2021
+python scripts/run.py --dataset Public_Health --head stare --gamma 0 --w 0.3 --seed 2021
+python scripts/run.py --dataset Energy@r26a10d3 --head stare --gamma 0.003 --w 0.1 --seed 2024
 
 python scripts/evaluate.py --runs runs
 ```
 
-**Heads**: `E` (stage 1 only), `star`, `permuted`, `one`, `position`, `identity`, `event_position`, `event`,
+**Heads**: `E` (stage 1 only), `stare`, `permuted`, `one`, `position`, `identity`, `event_position`, `event`,
 `attention`, `mmtsflib`. 
 
 **Stage 1** is trained once per dataset, w and seed and cached in `runs/stage1` (on the semi-synthetic data it does not

@@ -1,4 +1,4 @@
-"""Text side of STAR: frozen BERT embeddings and LLM signs.
+"""Text side of STARE: frozen BERT embeddings and LLM signs.
 
 Everything here depends only on the text, so it is computed once per distinct text and cached.
 """

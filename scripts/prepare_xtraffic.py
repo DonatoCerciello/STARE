@@ -15,8 +15,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from star import xtraffic as X  # noqa: E402
-from star.text import encode  # noqa: E402
+from stare import xtraffic as X  # noqa: E402
+from stare.text import encode  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--raw", required=True)

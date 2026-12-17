@@ -1,14 +1,14 @@
 """Train and evaluate one configuration (one dataset, head, seed).
 
-    # XTraffic 2023, STAR at the selected configuration (gamma 0, persistence 15 min = 3 steps, w = 0.3)
-    python scripts/run.py --dataset xtraffic --year 2023 --head star --seed 2021
+    # XTraffic 2023, STARE at the selected configuration (gamma 0, persistence 15 min = 3 steps, w = 0.3)
+    python scripts/run.py --dataset xtraffic --year 2023 --head stare --seed 2021
     # a control: calendar placebo, One-topic, Position-2, Identity topics, ...
-    python scripts/run.py --dataset xtraffic --year 2023 --head star --arm calendar --seed 2021
+    python scripts/run.py --dataset xtraffic --year 2023 --head stare --arm calendar --seed 2021
     python scripts/run.py --dataset xtraffic --year 2023 --head one --seed 2021
-    # neighbour-aware stage 1 (E-nb) and STAR on top of it
-    python scripts/run.py --dataset xtraffic --year 2023 --head star --neighbours --seed 2021
+    # neighbour-aware stage 1 (E-nb) and STARE on top of it
+    python scripts/run.py --dataset xtraffic --year 2023 --head stare --neighbours --seed 2021
     # Time-MMD and the semi-synthetic benchmark (variants <base>@<rate><amp>d<rho>, e.g. Energy@r26a10d3)
-    python scripts/run.py --dataset Energy --head star --gamma 0.001 --w 0.01 --seed 2021
+    python scripts/run.py --dataset Energy --head stare --gamma 0.001 --w 0.01 --seed 2021
 
 """
 from __future__ import annotations
@@ -26,15 +26,15 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from star import train as T  # noqa: E402
+from stare import train as T  # noqa: E402
 
 FIXED = {"one": "one", "position": "position", "identity": "identity", "event_position": "event_position",
          "event": "event"}
 
 
 def weekly_data(name, work):
-    from star.text import encode
-    from star.weekly import WeeklyData
+    from stare.text import encode
+    from stare.weekly import WeeklyData
     D = WeeklyData(work / "timemmd", name, work / "semisynthetic")
     key = hashlib.sha1("\n".join(D.texts.hash).encode()).hexdigest()[:16]
     cache = work / "emb" / f"{name}_{key}.npy"
@@ -46,7 +46,7 @@ def weekly_data(name, work):
 
 
 def traffic_data(a, work):
-    from star.xtraffic import XTrafficData
+    from stare.xtraffic import XTrafficData
     prep = work / f"xtraffic_{a.year}"
     return XTrafficData(prep, work / "llm_signs" / f"xtraffic_events_{a.year}.csv",
                         sensors_from=work / "xtraffic_2023", neighbours_k=2 if a.neighbours else 0,
@@ -98,7 +98,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", required=True, help="xtraffic | Energy | Public_Health | <base>@<rate><amp>d<rho>")
     ap.add_argument("--year", type=int, default=2023)
-    ap.add_argument("--head", default="star")
+    ap.add_argument("--head", default="stare")
     ap.add_argument("--arm", default="C", choices=("C", "calendar"))
     ap.add_argument("--gamma", type=float, default=0.0)
     ap.add_argument("--persistence", type=int, default=3, help="XTraffic, in 5-min steps (3 = 15 min)")

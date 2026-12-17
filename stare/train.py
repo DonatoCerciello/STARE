@@ -127,12 +127,12 @@ class TrafficTask:
 
 # ---------------------------------------------------------------------------------------------- heads
 def make_head(kind: str, task, seed: int, gamma: float = 0.0, w: float = 0.0, fixed: str | None = None):
-    """kind: 'star' (learned topics), 'permuted' (STAR, memberships of another text), 'fixed' (memberships given by
+    """kind: 'stare' (learned topics), 'permuted' (STARE, memberships of another text), 'fixed' (memberships given by
     `fixed`: one | position | identity | event_position | event; weekly data: one only), 'attention', 'mmtsflib'."""
     torch.manual_seed(seed)
     d = task.data
     emb, sign = d.txt_emb, d.txt_sign
-    if kind in ("star", "permuted"):
+    if kind in ("stare", "permuted"):
         return TopicHead(task.H, emb, sign, d.dev_text_ids(), seed, gamma, permute=kind == "permuted", device=task.dev)
     if kind == "fixed":
         Q = d.onehot(fixed) if hasattr(d, "onehot") else np.ones((len(emb), 1), np.float32)

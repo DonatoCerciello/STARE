@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from star.weekly import prepare  # noqa: E402
+from stare.weekly import prepare  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--raw", required=True)

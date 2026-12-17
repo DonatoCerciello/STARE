@@ -14,8 +14,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from star import text as TX  # noqa: E402
-from star.weekly import WeeklyData, overlay_tag  # noqa: E402
+from stare import text as TX  # noqa: E402
+from stare.weekly import WeeklyData, overlay_tag  # noqa: E402
 
 OUT = ROOT / "work" / "llm_signs"
 

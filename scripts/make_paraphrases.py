@@ -142,7 +142,7 @@ def generate(workers=16):
 
 
 def embed():
-    from star.text import encode
+    from stare.text import encode
     P = pd.read_csv(OUT / "paraphrases.csv").set_index(["canon", "j"]).paraphrase
     for y in YEARS:
         prep = WORK / f"xtraffic_{y}"
